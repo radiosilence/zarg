@@ -1,33 +1,22 @@
 #!/usr/bin/env zsh
-# zarg's integration test: prove every script using it still parses, renders
-# help, and emits completions the target shells actually accept. test.zsh
-# covers zarg against a fixture; this covers it against real consumers.
+# Checks scripts that use zarg: each must parse, print its help, and emit
+# completions that the shells they are for accept. test.zsh covers zarg itself.
 #
-# Run bare to sweep scripts/ and every plugin bin/, or pass specific files.
+# Usage: zsh check-completions.zsh <script>...
 set -o pipefail
 
-# Point FPATH at THIS checkout, then export it so the scripts we invoke inherit
-# it. An interactive shell would have done this already, but CI has no such
-# shell — and a worktree must test its own libraries, not ~/.dotfiles'.
-local root=${0:A:h:h:h}
-fpath=($root/zsh-plugins/*/functions(N) $root/scripts/lib/functions(N) $fpath)
-export FPATH
+(( $# )) || { print -ru2 -- 'usage: check-completions.zsh <script>...'; exit 2 }
 
-local -a targets
-if (( $# )); then
-  targets=("$@")
-else
-  # Executable regular files only: the README documents zarg and would other-
-  # wise match the grep below, then get run.
-  targets=($root/scripts/*(N-.x))
-fi
+# The scripts inherit this checkout's zarg, whichever one the shell has loaded.
+fpath=(${0:A:h}/functions $fpath)
+export FPATH
 
 local -i failures=0
 local f name
 
 _fail() { print -ru2 -- "  FAIL  $1"; (( failures++ )) }
 
-for f in $targets; do
+for f in "$@"; do
   [[ -f $f && -x $f ]] || continue
   grep -q '^zarg_go' "$f" 2>/dev/null || continue
   name=${f:t}

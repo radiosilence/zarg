@@ -1,0 +1,15 @@
+#!/usr/bin/env zsh
+autoload +X -Uz zarg || exit 1
+
+zarg backup 'Back up a directory'
+zarg_flag -n --dry-run  'show what would be copied, copy nothing'
+zarg_flag -v --verbose  'list every file'
+zarg_opt  -c --compress 'compression to use'   default=zstd values='none gzip zstd'
+zarg_opt  -k --keep     'how many to retain'   default=7 env=BACKUP_KEEP metavar=N
+zarg_arg  source  'directory to back up'       required
+zarg_arg  targets 'where to put it'            variadic default=/backup
+zarg_go "$@"
+
+(( dry_run )) && print -r -- '(dry run: nothing copied)'
+print -r -- "source=$source  targets=(${(j:, :)targets})"
+print -r -- "compress=$compress  keep=$keep"

@@ -1,5 +1,5 @@
 #!/usr/bin/env zsh
-# zarg's test suite. Run: zsh zsh-plugins/zarg/test.zsh
+# zarg's test suite. Run: zsh test.zsh
 #
 # Each case runs a fixture script in a subshell, because zarg_go exits the
 # process for --help, errors and the like — which is exactly the behaviour
@@ -78,6 +78,7 @@ ok   'help usage line'     'usage: spec [options] <port> [paths]...'  --help
 ok   'help shows default'  '(default: TERM)'                          --help
 ok   'help shows env'      '($BITRATE)'                               --help
 ok   'version'             'spec '                                    --version
+ZARG_VERSION=1.2.3 ok 'version set by script' 'spec 1.2.3'            --version
 
 # ── Completions ──────────────────────────────────────────────────────
 ok   'zsh compdef header'  '#compdef spec'                            --completions zsh
